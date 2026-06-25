@@ -1,0 +1,19 @@
+name: Release Charts
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Chart | Push
+      run: |
+        for chart in $(ls charts/)
+        do
+          helm package charts/$chart
+          CHART_VERSION=$(cat charts/$chart/Chart.yaml | awk '/version:/ { print $2 }' );echo     $CHART_VERSION
+          helm push ${chart}-${CHART_VERSION}.tgz oci://quay.io/vedant99/
+        done
